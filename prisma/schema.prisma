@@ -1,0 +1,97 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Agent {
+  id               String           @id @default(cuid())
+  clerkUserId      String
+  name             String
+  description      String?
+  systemPrompt     String
+  model            String           @default("openai/gpt-oss-20b")
+  status           String           @default("ACTIVE")
+  executions       Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  provider         String           @default("GROQ")
+
+  executionHistory AgentExecution[]
+  schedules        AgentSchedule[]
+
+  @@index([clerkUserId])
+}
+
+model AgentExecution {
+  id        String   @id @default(cuid())
+  agentId   String
+  task      String   @db.Text
+  response  String   @db.Text
+  status    String   @default("SUCCESS")
+  createdAt DateTime @default(now())
+
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId])
+  @@index([createdAt])
+}
+
+model AgentSchedule {
+  id               String    @id @default(cuid())
+  clerkUserId      String
+  agentId          String
+  task             String    @db.Text
+  frequency        String
+  cronExpression   String
+  timezone         String    @default("Asia/Kolkata")
+  isActive         Boolean   @default(true)
+  qstashScheduleId String?   @unique
+  nextRunAt        DateTime?
+  lastRunAt        DateTime?
+  lastStatus       String?
+  lastError        String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  agent            Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([clerkUserId])
+  @@index([agentId])
+  @@index([isActive, nextRunAt])
+}
+
+model GoogleAccount {
+  id           String    @id @default(cuid())
+  clerkUserId  String    @unique
+  email        String
+  accessToken  String    @db.Text
+  refreshToken String    @db.Text
+  tokenExpiry  DateTime?
+  scope        String    @db.Text
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([email])
+}
+
+model SlackAccount {
+  id              String    @id @default(cuid())
+  clerkUserId     String    @unique
+  teamId          String
+  teamName        String?
+  botUserId       String?
+  accessToken     String    @db.Text
+  scope           String?   @db.Text
+  userAccessToken String?   @db.Text
+  userScope       String?   @db.Text
+  slackUserId     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([teamId])
+}
