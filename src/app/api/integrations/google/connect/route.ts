@@ -10,16 +10,19 @@ import {
 
 export async function GET() {
   try {
-    // 1. Check AgentHub user authentication
+    // 1. Check Clerk authentication
     const { userId } = await auth();
 
     if (!userId) {
       return NextResponse.redirect(
-        new URL("/sign-in", process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000")
+        new URL(
+          "/sign-in",
+          process.env.APP_URL || "http://localhost:3000"
+        )
       );
     }
 
-    // 2. Generate secure random OAuth state
+    // 2. Generate secure OAuth state
     const state = randomBytes(32).toString("hex");
 
     // 3. Create Google OAuth client
@@ -34,10 +37,21 @@ export async function GET() {
       include_granted_scopes: true,
     });
 
-    // 5. Redirect user to Google
+    // 5. Debug OAuth URL without exposing secrets
+    const googleUrl = new URL(authorizationUrl);
+
+    console.log("Google OAuth Debug:", {
+      clientIdPresent: googleUrl.searchParams.has("client_id"),
+      redirectUriPresent: googleUrl.searchParams.has("redirect_uri"),
+      responseType: googleUrl.searchParams.get("response_type"),
+      clientIdLength:
+        googleUrl.searchParams.get("client_id")?.length || 0,
+    });
+
+    // 6. Redirect to Google
     const response = NextResponse.redirect(authorizationUrl);
 
-    // Store state in secure HTTP-only cookie
+    // 7. Store OAuth state securely
     response.cookies.set("google_oauth_state", state, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -47,6 +61,7 @@ export async function GET() {
     });
 
     return response;
+
   } catch (error) {
     console.error("Google connect error:", error);
 
