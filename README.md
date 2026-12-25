@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🤖 AgentHub — AI Agent Management Platform
 
 **Build, manage, execute, and schedule AI agents from one centralized workspace.**
@@ -298,3 +299,7 @@ The project focuses on:
 ---
 
 ⭐ If you find this project interesting, consider giving it a star!
+=======
+# AgentHub
+Full-stack AI Agent Management Platform with multi-provider AI execution, Gmail and Slack integrations, analytics, and scheduled AI agents.
+>>>>>>> e4161a879b5b25ebd98e8de542fedcea92bba680
