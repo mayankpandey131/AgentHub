@@ -13,6 +13,7 @@ import {
   Sparkles,
   CalendarClock,
   Mail,
+  Search,
 } from "lucide-react";
 
 const menuItems = [
@@ -45,6 +46,11 @@ const menuItems = [
     name: "Gmail Inbox",
     icon: Mail,
     href: "/gmail",
+  },
+  {
+    name: "Slack Search",
+    icon: Search,
+    href: "/slack",
   },
   {
     name: "Settings",

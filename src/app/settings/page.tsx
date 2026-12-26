@@ -1,10 +1,10 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/dashboard/Sidebar";
 import GmailIntegrationCard from "@/components/dashboard/GmailIntegrationCard";
-import SlackMessageSearch from "@/components/dashboard/SlackMessageSearch";
 import { prisma } from "@/lib/prisma";
 import {
   User,
@@ -17,6 +17,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ExternalLink,
+  Search,
 } from "lucide-react";
 import { UserButton } from "@clerk/nextjs";
 
@@ -39,7 +40,7 @@ export default async function SettingsPage() {
     select: { email: true },
   });
 
-  // Get connected Slack workspace and user-search connection.
+  // Get connected Slack workspace.
   const slackAccount = await prisma.slackAccount.findUnique({
     where: { clerkUserId: userId },
     select: {
@@ -89,7 +90,9 @@ export default async function SettingsPage() {
             <User className="text-violet-400" size={23} />
 
             <div>
-              <h2 className="text-lg font-semibold">Profile Information</h2>
+              <h2 className="text-lg font-semibold">
+                Profile Information
+              </h2>
               <p className="text-sm text-gray-400">
                 Your personal account information.
               </p>
@@ -128,7 +131,9 @@ export default async function SettingsPage() {
 
             <div className="flex flex-col items-start gap-3">
               <UserButton />
-              <p className="text-xs text-gray-500">Manage your profile</p>
+              <p className="text-xs text-gray-500">
+                Manage your profile
+              </p>
             </div>
           </div>
         </section>
@@ -194,7 +199,9 @@ export default async function SettingsPage() {
                   </div>
 
                   <div className="mt-3">
-                    <p className="text-xs text-gray-500">Workspace Name</p>
+                    <p className="text-xs text-gray-500">
+                      Workspace Name
+                    </p>
                     <p className="mt-1 font-medium">
                       {slackAccount.teamName}
                     </p>
@@ -221,13 +228,31 @@ export default async function SettingsPage() {
                 </div>
               )}
             </div>
+
+            {/* Slack Search Shortcut */}
+            <Link
+              href="/slack"
+              className="flex items-center justify-between rounded-lg border border-white/5 bg-[#0B1120] p-4 transition hover:border-violet-500/40 hover:bg-violet-500/5"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-violet-500/10 text-violet-400">
+                  <Search size={21} />
+                </div>
+
+                <div>
+                  <p className="font-medium">Slack Message Search</p>
+                  <p className="mt-1 text-xs text-gray-400">
+                    Search messages across your Slack workspace.
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-sm font-medium text-violet-400">
+                Open →
+              </span>
+            </Link>
           </div>
         </section>
-
-        {/* Slack Message Search */}
-        <SlackMessageSearch
-          initialUserConnected={Boolean(slackAccount?.userAccessToken)}
-        />
 
         {/* Account Details */}
         <section className="mb-6 mt-6 rounded-xl border border-white/10 bg-[#111827] p-6">
@@ -260,7 +285,9 @@ export default async function SettingsPage() {
               <p className="mb-2 text-xs text-gray-500">
                 Authentication Provider
               </p>
-              <p className="text-sm font-medium">Clerk Authentication</p>
+              <p className="text-sm font-medium">
+                Clerk Authentication
+              </p>
             </div>
 
             <div className="rounded-lg border border-white/5 bg-[#0B1120] p-4">
@@ -275,7 +302,9 @@ export default async function SettingsPage() {
         {/* Platform Information */}
         <section className="rounded-xl border border-white/10 bg-[#111827] p-6">
           <div className="mb-6">
-            <h2 className="text-lg font-semibold">Platform Information</h2>
+            <h2 className="text-lg font-semibold">
+              Platform Information
+            </h2>
             <p className="mt-1 text-sm text-gray-400">
               Technologies powering AgentHub.
             </p>
@@ -348,7 +377,9 @@ function TechnologyCard({
 
       <p className="text-xs text-gray-500">{name}</p>
       <h3 className="mt-1 font-semibold">{technology}</h3>
-      <p className="mt-2 text-sm leading-6 text-gray-400">{description}</p>
+      <p className="mt-2 text-sm leading-6 text-gray-400">
+        {description}
+      </p>
     </div>
   );
 }
