@@ -12,6 +12,7 @@ import {
   Settings,
   Sparkles,
   CalendarClock,
+  Mail,
 } from "lucide-react";
 
 const menuItems = [
@@ -39,6 +40,11 @@ const menuItems = [
     name: "Analytics",
     icon: BarChart3,
     href: "/analytics",
+  },
+  {
+    name: "Gmail Inbox",
+    icon: Mail,
+    href: "/gmail",
   },
   {
     name: "Settings",
